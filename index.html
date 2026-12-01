@@ -6,7 +6,7 @@
 <title>Thiệp mời tốt nghiệp - Nguyễn Thùy Khánh</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
-:root{--red:#942a40;--dark:#5c1426;--cream:#faeee8;--pink:#f4d8d2;--gold:#bb8a5c;--rose:#c4485a}
+:root{--red:#8a1f3d;--dark:#531027;--cream:#f8ebe6;--pink:#f1d6d4;--gold:#b9895f;--rose:#b83a63}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--cream);font-family:'Great Vibes',cursive;font-size:clamp(24px,4.6vw,30px);color:var(--red);line-height:1.45;overflow-x:hidden}
@@ -88,24 +88,13 @@ h2{font-size:clamp(46px,8vw,84px);line-height:1.1}
 .lbtn{position:absolute;background:none;border:0;color:#fff;font:44px sans-serif;cursor:pointer;padding:14px}
 #prev{left:2px;top:50%}#next{right:2px;top:50%}#close{right:6px;top:2px}
 
-/* RSVP */
-.rsvp{min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#f9e4df,var(--cream))}
-.answers{display:flex;gap:18px;justify-content:center;align-items:center;margin:30px 0 8px;flex-wrap:wrap}
-.answers .btn{font-size:clamp(30px,5vw,40px);padding:8px 40px}
-#slot{display:inline-block}
-#no.run{position:fixed;z-index:60;transition:left .25s,top .25s}
-#msg{margin-top:12px;font-size:clamp(30px,5vw,44px)}
-.small{color:var(--gold);margin-top:12px}
-
 /* My Story (cuối trang) */
 .story{background:linear-gradient(180deg,var(--cream),var(--pink))}
 .story h2{margin-bottom:10px}
 .story p{font-size:clamp(28px,4.6vw,40px);max-width:880px;margin:0 auto 26px;line-height:1.5}
 footer{padding:50px 5vw;background:var(--red);color:var(--cream);text-align:center;font-size:clamp(36px,7vw,64px)}
 
-/* Mưa tim khi bấm Đồng ý */
-.heart{position:fixed;top:-30px;z-index:90;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+/* Hiện dần */
 .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s}
 .reveal.show{opacity:1;transform:none}
 </style>
@@ -159,16 +148,6 @@ footer{padding:50px 5vw;background:var(--red);color:var(--cream);text-align:cent
   <h2 class="reveal">Khoảnh khắc tốt nghiệp của Thùy Khánh nha</h2>
   <p class="sub reveal">Bấm Vào Ảnh Để Xem Rõ Hơn Nhó 📸</p>
   <div class="gal"></div>
-</section>
-
-<section class="rsvp">
-  <h2 class="reveal">Bạn sẽ đến chứ?</h2>
-  <div class="answers reveal">
-    <button class="btn" id="yes">🥰 Đồng ý</button>
-    <span id="slot"><button class="btn alt" id="no">😢 Không đồng ý</button></span>
-  </div>
-  <div id="msg"></div>
-  <div class="small">Nếu bận thiệt thì nhắn tin Khánh qua Instagram nhó 💕</div>
 </section>
 
 <section class="story">
@@ -270,53 +249,6 @@ function tick() {
   $("s").textContent = p(Math.floor(diff / 1e3) % 60);
 }
 tick(); setInterval(tick, 1000);
-
-// RSVP: nút "Không đồng ý" biết chạy trốn
-const yes = $("yes"), no = $("no"), slot = $("slot"), msg = $("msg");
-const lines = ["Không đồng ý", "Bấm lại thử coi 😏", "Hụt rồi nha 🙈", "Không được đâu 😝",
-               "đố cưng bắt được chị 🤏", "Thôi đồng ý đi mò 🥺"];
-let dodges = 0;
-function dodge(e) {
-  e.preventDefault();
-  if (!no.classList.contains("run")) {
-    slot.style.width = no.offsetWidth + "px";
-    slot.style.height = no.offsetHeight + "px";
-    no.classList.add("run");
-  }
-  dodges++;
-  no.textContent = lines[Math.min(dodges, lines.length - 1)];
-  const pad = 10;
-  const maxX = innerWidth - no.offsetWidth - pad;
-  const maxY = innerHeight - no.offsetHeight - pad;
-  const cur = no.getBoundingClientRect();
-  let x, y, tries = 0;
-  do {
-    x = pad + Math.random() * Math.max(0, maxX);
-    y = pad + Math.random() * Math.max(0, maxY);
-    tries++;
-  } while (tries < 15 && Math.hypot(x - cur.left, y - cur.top) < 150);
-  no.style.left = x + "px";
-  no.style.top = y + "px";
-}
-["pointerenter", "pointerdown", "touchstart", "click"].forEach(ev =>
-  no.addEventListener(ev, dodge, { passive: false }));
-
-yes.addEventListener("click", () => {
-  yes.disabled = true;
-  no.style.display = "none";
-  slot.style.display = "none";
-  msg.textContent = "Hẹn gặp bạn ngày 08.12 nha, cảm ơn bạn nhiều 💖";
-  for (let i = 0; i < 40; i++) {
-    const el = document.createElement("span");
-    el.className = "heart";
-    el.textContent = ["💖", "🌸", "🎓"][i % 3];
-    el.style.left = Math.random() * 100 + "vw";
-    el.style.fontSize = 18 + Math.random() * 22 + "px";
-    el.style.animationDuration = 2 + Math.random() * 3 + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 5500);
-  }
-});
 </script>
 </body>
 </html>
